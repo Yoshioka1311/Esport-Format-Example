@@ -1,0 +1,216 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MU Esports • ผังสนามแข่งขัน 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#163451;font:15px/1.5 "Leelawadee UI",Tahoma,sans-serif}main,header>div{width:min(1440px,95%);margin:auto}header{background:#122f49;color:white;border-bottom:3px solid #22b6aa}header>div,.row,nav,.tools,.foot,.keys,.switches,.toggle{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header>div,.row,.foot{justify-content:space-between}header>div{padding:14px 0}h1,h2,p{margin:0}h1{font-size:21px}h1 span{color:#6fe0ce;font:700 14px Arial;letter-spacing:1.6px;padding-right:20px}header a{color:#dcf6ef;text-decoration:none;font-size:14px}nav{padding:15px 0;gap:6px}button{background:white;color:#214669;border:1px solid #c9d8e2;cursor:pointer;font:inherit;font-weight:600;font-size:14px;border-radius:7px;padding:6px 12px;min-height:36px;white-space:nowrap}button:hover{border-color:#088a85;background:#effafa}button[aria-pressed=true],.dark{background:#173a5a;color:white;border-color:#173a5a}nav button{border-color:transparent;flex:auto;padding:9px 12px}nav button[aria-pressed=true]{background:#08796e}button:focus-visible,input:focus-visible{outline:3px solid #efad42}section{background:white;border:1px solid #d4e0e9;border-radius:14px;overflow:hidden;margin-bottom:20px}.row{padding:12px 18px}h2{font-size:20px}.switches{gap:5px}.switches span{color:#526879;padding-right:4px;font-size:13px}.switches button{min-width:49px}.tools{padding:10px 16px;border-top:1px solid #d9e3eb;gap:6px}.toggle{gap:6px;font-weight:600;font-size:14px;cursor:pointer;margin-right:9px}input{accent-color:#08796e;width:17px;height:17px;margin:0}.push{margin-left:auto}.viewer{position:relative;background:#eff5f8}canvas{display:block;width:100%;height:clamp(410px,57vh,800px);touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.hint,.scale{position:absolute;pointer-events:none;font-size:12px;color:#4b6172;background:#f4f9fcda;padding:3px 6px;border-radius:4px}.hint{bottom:8px;right:12px}.scale{top:8px;left:12px}.foot{padding:11px 18px;font-size:14px;border-top:1px solid #dae5eb}.keys{gap:12px;font-size:13px;color:#435e72}.keys b{display:inline-block;width:13px;height:11px;border-radius:2px;margin-right:5px}.caption{padding:9px 18px;background:#eaf8f6;color:#165e5c;font-size:14px}.off{background:#fff2d8;color:#875419}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}th,td{text-align:center;padding:8px 13px;border-bottom:1px solid #deeaef}th:first-child,td:first-child{text-align:left}th{background:#e9f1f6;color:#325574}td:first-child{font-weight:600}tr[data-new] td{border-top:2px solid #bbd1dc}tbody tr:hover{background:#f2f9fa}tr.on{background:#dff5ef;color:#075e54;font-weight:700}td button{min-height:29px;padding:3px 10px;font-size:13px}small{color:#516a7e;font-size:13px}#all>small{display:block;padding:13px 18px}#all{margin-bottom:32px}.zoom{font-size:17px;padding:3px 11px}
+@media(max-width:830px){nav{flex-wrap:nowrap;overflow:auto}nav button{padding:7px 12px}canvas{height:72vw;min-height:330px}h1 span{display:block;font-size:11px}h1{font-size:18px}.row,.foot,.tools,.caption{padding:10px 12px}.hint{display:none}h2{font-size:17px}button{font-size:13px;padding:5px 9px}.push{margin:0}.toggle{font-size:13px}.scale{font-size:11px}.switches{gap:4px}.switches button{min-width:35px}.keys{gap:7px}}
+@media print{body{background:white}header a,nav,.tools,.hint,td:last-child,th:last-child{display:none}section{break-inside:avoid}#all{break-before:page}table{font-size:11px}th,td{padding:4px}canvas{height:auto}*{print-color-adjust:exact}}
+</style></head><body><header><div><h1><span>MU ESPORTS  /  2570</span>ผังสนามแข่งขัน 3D</h1><a href="#all">เทียบทั้ง 5 เกม ↓</a></div></header>
+<main><nav id="games" aria-label="เลือกเกม"></nav>
+<section id="view"><div class="row"><h2 id="title"></h2><div class="switches" id="count"></div></div>
+<div class="tools"><label class="toggle"><input id="panels" type="checkbox" checked>แสดงฉากกั้น</label><label class="toggle"><input id="labels" type="checkbox" checked>รหัสโต๊ะ</label>
+<button id="iso">มุม 3D</button><button id="top">มุมบน</button><button class="zoom" id="left" aria-label="หมุนซ้าย">↶</button><button class="zoom" id="right" aria-label="หมุนขวา">↷</button><button class="zoom" id="minus" aria-label="ย่อ">−</button><button class="zoom" id="plus" aria-label="ขยาย">+</button>
+<button class="push" id="png">บันทึก PNG</button><button id="glb" class="dark">ดาวน์โหลด GLB</button></div>
+<div class="viewer"><canvas id="plan" aria-label="ผังโต๊ะแข่งและฉากกั้นจอ"></canvas><span class="scale">ห้องสมมติ 24 × 18 ม. · ช่องตาราง 1 ม.</span><span class="hint">ลากเพื่อหมุน · เลื่อนล้อเพื่อซูม · Shift + ลากเพื่อเลื่อนผัง</span></div>
+<p id="desc" class="caption"></p>
+<div class="foot"><b id="summary"></b><div class="keys"><span><b style="background:#204668;border-top:3px solid #28bfad"></b>ฉากทึบ</span><span><b style="background:#f6ad42"></b>ที่นั่งรอ</span><span><b style="background:#b0e9df"></b>ทางเข้ากลาง</span><span><b style="background:#cde6ee"></b>ทางออกด้านข้าง</span></div></div>
+</section>
+<section id="all"><div class="row"><h2>เทียบทั้ง 5 เกมตามขนาดงาน</h2><small>เลือก “ดูผัง” เพื่อเปลี่ยนเกมและจำนวนผู้เล่น</small></div>
+<div class="scroll"><table><thead><tr><th>เกม</th><th>ผู้เล่น</th><th>แข่งพร้อมกัน¹</th><th>ที่นั่งรอ</th><th>โต๊ะแข่ง</th><th>ทีมงาน</th><th>รวมในห้อง</th><th>ผัง</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>¹ นับผู้เล่นรอบคัดเลือกต่อชุด เกมแข่งรถเตรียม 8 จุดสำหรับรอบชิง จุดสีเทาว่างในรอบคัดเลือก · ยอดรวมคิดเมื่อผู้เล่นและทีมงานมาครบ ยังไม่รวมผู้ชม</small></section></main>
+<script>const games=[
+ ['eFootball Mobile','eFootball',[32,48,64],1,'นั่งตรงข้ามคู่แข่ง มีแผงทึบกลางโต๊ะและปีกข้าง ที่นั่งรออยู่หลังฉากท้ายสนาม'],
+ ['Racing Master / Ace Racer','แข่งรถ',[32,48,64],1,'หันไปทางเดียวกัน แยกจุดเล่นด้วยแผงด้านข้าง กั้นคนรอไว้ด้านหลัง เตรียม 8 ที่สำหรับรอบชิง'],
+ ['Golden Spatula','Golden Spatula',[32,40,48,56,64],1,'ห้องละ 8 คน แบ่งฝั่งละ 4 ที่ มีฉากกลางและปีกกั้นรายคนทั้งสองฝั่ง'],
+ ['PUBG Mobile','PUBG Mobile',[32,48,64],4,'ทีมเดียวกันนั่งโต๊ะละ 4 คน กั้นเฉพาะขอบนอกของแต่ละทีมและด้านหลังแถว แยกทีมที่นั่งติดกัน'],
+ ['Mobile Legends: Bang Bang','Mobile Legends',[20,40],5,'คู่แข่งนั่งตรงข้ามกันฝั่งละ 5 คน สีน้ำเงินและสีส้มแยกทีม ฉากทึบตลอดแนวกลางโต๊ะและปลายทั้งสองด้าน']
+].map(([name,short,caps,unit,desc],i)=>({name,short,caps,unit,desc,i,key:['efootball','racing','golden','pubg','mlbb'][i]}));
+function plan(i,n){
+ let g=games[i],active=[n/2,n/8,n,n,n][i],teams=n/g.unit;
+ return {...g,n,active,teams,wait:n-active,gameSeats:i===1?8:active,tables:[n/4,8,n/4,teams,teams*3][i],crew:6+[Math.ceil(n/8)+1,Math.ceil(n/16)+1,n/8+1,Math.ceil(n/16)+3,n/10+2][i]};
+}
+function model(p){
+ const boxes=[],tags=[],pods=[];
+ let zone='Hall',tag=(x,y,z,t,k='label')=>tags.push({x,y,z,t,k}),box=(x,y,z,w,h,d,c)=>boxes.push({x,y,z,w,h,d,c,zone});
+ const navy='#243958',dark='#1c3043',white='#fafaf8',teal='#18ae9c',gold='#f6ad42',seat='#59738b',blue='#398ad9',stone='#ced8e0',rose='#db875f',purple='#816ac7';
+ const floor=(x,z,w,d,c,y=.015)=>box(x,y,z,w,.012,d,c);
+ const desk=(x,z,w,d,c,edge)=>{floor(x+.03,z+.03,w+.09,d+.1,'#b9cbd4',.047);for(let u of [-1,1])for(let v of [-1,1])box(x+u*(w/2-.09),.37,z+v*(d/2-.09),.075,.72,.075,navy);box(x,.72,z,w,.09,d,c);box(x,.768,z+d/2-.045,w,.014,.09,edge)};
+ function chair(x,z,sgn,c){floor(x+.035,z+.025,.54,.53,'#b8c6cc',.053);box(x,.22,z,.32,.42,.32,seat);box(x,.454,z,.49,.085,.46,c);box(x,.656,z+sgn*.198,.49,.46,.068,c)}
+ function phone(x,z){box(x,.786,z,.219,.034,.125,navy);box(x,.807,z,.176,.01,.098,'#40bfde')}
+ function padded(x,z,w,d,c){floor(x,z,w,d,c,.022);floor(x,z,w-.08,d-.08,'#eef3f7',.03)}
+ box(0,-.22,0,24.15,.42,18.15,navy);box(0,-.04,0,24,.08,18,'#e2e9ed');
+ for(let x=-11;x<=11;x++)floor(x,0,.013,18,'#ccd5de',.008);
+ for(let z=-8;z<=8;z++)floor(0,z,24,.013,'#ccd5de',.008);
+ box(0,.48,-8.97,24.08,.98,.15,'#c8d6dd');for(let s of [-1,1]){box(s*12,.19,0,.15,.4,18,'#b3c5d5');box(s*5.2,.09,9,7.7,.18,.14,seat);box(s*11.5,.09,9,.95,.18,.14,seat)}
+ zone='Circulation';floor(0,0,2.2,18,'#b0e9df');for(let z=-7;z<9;z+=2){floor(0,z,.09,.63,'#218f83',.029);for(let s of [-1,1])for(let k=0;k<4;k++)floor(.067*k*s,z-.28+.066*k,.095,.095,'#218f83',.03)}
+ for(let s of [-1,1]){floor(s*10,-.05,1.65,18,'#cde6ee');for(let z=-7;z<9;z+=2)floor(s*10,z,.1,.6,'#71a2b7',.026)}
+ tag(0,.05,8.68,'เข้า','in');tag(10,.05,8.68,'ออก','in');tag(-10,.05,8.68,'ออก','in');
+
+ const observers=[],phones=[],barriers=[];
+ let placed=0,waiting=0,desks=0;
+ const marine='#204668',mint='#28bfad',orange='#ef8050',slate='#a3afbe',inks=['#327abe','#0b9e91','#7662b7','#d96d40'];
+ function wall(x,z,w,d,base=0,top=1.58){
+  const save=zone;zone='Privacy / '+save;
+  const axis=d>w;
+  box(x,(top+base)/2,z,w,top-base,d,marine);
+  box(x,top+.015,z,w+(axis?.035:.006),.035,d+(axis?.006:.035),mint);
+  barriers.push({x,z,w,d,base,top});zone=save;
+ }
+ function label(x,z,id){zone=id;pods.push({x,z,id});tag(x,1.63,z,id,'code')}
+ function table(...args){desks++;desk(...args)}
+ function seatAt(x,z,s,c,team,offset=.80,phoneDist=.25){
+  let zz=z+s*offset,tz=z+s*phoneDist;
+  chair(x,zz,s,c);phone(x,tz);
+  observers.push({x,z:zz,team});phones.push({x,z:tz,team});placed++;
+  box(x,.836,tz+s*.066,.20,.075,.023,navy);
+  box(x,.893,tz,.23,.128,.029,dark);
+  box(x,.893,tz+s*.016,.199,.101,.006,'#22cbe3');
+  for(let t=0;t<4;t++)box(x,.505,zz+s*(t*.041-.082),.055+t*.048,.012,.044,white);
+ }
+ function rear(z){
+  zone='Row screen';
+  for(let k of [-1,1]){
+   wall(k*5.18,z,7.45,.085,0,1.62);
+   const ext=[.82,1.99,.81,.9,1.67][p.i];
+   wall(k*1.49,z,.08,ext*2,0,1.62);
+  }
+ }
+ function queue(count,start){
+  let k=count/2;
+  for(let s of [-1,1]){
+   zone='Waiting';
+   for(let t=0;t<k;t++){
+    let x=s*(2.08+(t%8)*.884),z=start+Math.floor(t/8)*1.22;
+    chair(x,z,1,gold);waiting++;observers.push({x,z,team:'wait'});
+   }
+   tag(s*4.95,1.02,start,'รอคิว','gold')
+  }
+ }
+ const id=n=>String(n).padStart(2,'0');
+ if(p.i===1){
+  for(let j=0;j<8;j++){
+   let x=(j<4?-1:1)*(2.45+(j%4)*1.79),z=-4.17,k='R'+id(j+1),c=(j%4)<p.active/2?blue:slate;
+   label(x,z-.48,k);padded(x,z,1.65,2.62,c);table(x,z,1.54,1,white,c);seatAt(x,z,1,c,k,.89,.11);
+   wall(x,z-.47,1.58,.06,.76);
+   for(let s of [-1,1])wall(x+s*.77,z+.12,.06,1.19,.76);
+  }
+  rear(-1.45);queue(p.wait,.64);
+ }else{
+  const e=p.i===0,gs=p.i===2,pub=p.i===3,ml=p.i===4;
+  const num=ml?p.n/10:gs?p.n/8:p.n/4;
+  const rows=ml?num/2:gs?Math.ceil(num/2):4;
+  const pitch=ml?6.74:e?3.6:3.92;
+  let base=e?-6.65:-(rows-1)*pitch/2;
+  const cols=gs||ml?2:num/4;
+  const xs=cols===2?[-5.12,5.12]:cols===4?[-7.02,-3.18,3.18,7.02]:[-6.98,-3.18,5.12];
+  for(let r=0;r<rows;r++){
+   const z=base+r*pitch;
+   if(r<rows-1||e)rear(z+pitch/2);
+   for(let j=0;j<cols;j++){
+    let g=r*cols+j;if(g>=num)break;
+    let x=cols===3&&r%2?-xs[cols-1-j]:xs[j];
+    let k=['E','','G','P','M'][p.i]+id(g+1),c=inks[(j+(cols===2?r*2:0))%4];
+    const w=ml?5.4:gs?4.56:e?1.68:2.52,depth=ml?1.46:.98;
+    label(x,z,k);padded(x,z,w+.42,ml?3.18:2.6,ml?blue:c);
+    if(ml){
+      for(let s of [-1,1])for(let col=-1;col<=1;col++)table(x+col*1.8,z+s*.374,1.79,.72,white,s<0?blue:orange)
+    }else if(gs){for(let s of [-1,1])table(x+s*1.14,z,2.27,depth,white,c)}
+    else table(x,z,w,depth,white,c);
+    if(!pub)wall(x,z,w+.09,.066,.76,1.57);
+    let slots=ml?5:gs?4:pub?2:1;
+    for(let l=0;l<=slots;l++)if(!l||l===slots||gs)wall(x+w*(l/slots-.5),z,.065,depth+.30,.76,1.57);
+    for(let s of [-1,1])for(let l=0;l<slots;l++){
+     let team=pub?k:ml?k+(s<0?'A':'B'):k+'-'+s+'-'+l;
+     seatAt(x+w*((l+.5)/slots-.5),z,s,ml?(s<0?blue:orange):c,team,ml?1.12:.86,ml?.51:.31);
+    }
+   }
+  }
+  if(e)queue(p.wait,6.77);
+ }
+ if(placed!==p.gameSeats||waiting!==p.wait||desks!==p.tables)throw Error('Seat or table count mismatch');
+ return {boxes,tags,pods,placed,waiting,desks,barriers,observers,phones}
+}
+
+const faces=[[0,2,3,1],[4,5,7,6],[0,4,6,2],[1,3,7,5],[0,1,5,4],[2,6,7,3]],norms=[[0,0,-1],[0,0,1],[-1,0,0],[1,0,0],[0,-1,0],[0,1,0]];
+function points(b){return Array.from({length:8},(_,i)=>[b.x+(i&1?.5:-.5)*b.w,b.y+(i&2?.5:-.5)*b.h,b.z+(i&4?.5:-.5)*b.d])}
+function rgb(hex){return [1,3,5].map(x=>parseInt(hex.slice(x,x+2),16))}
+function glb(m){
+ let groups=new Map();
+ for(let b of m.boxes){const k=b.zone+'|'+b.c;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(b)}
+ let root={asset:{version:'2.0',generator:'MU Esports / Venue plan'},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],buffers:[],bufferViews:[],accessors:[]},parts=[],len=0,mats=new Map();
+ function attr(arr,isPos){const d=new Float32Array(arr),i=root.bufferViews.length;parts.push(new Uint8Array(d.buffer));root.bufferViews.push({buffer:0,byteLength:d.byteLength,byteOffset:len,target:34962});len+=d.byteLength;let desc={bufferView:i,componentType:5126,count:d.length/3,type:'VEC3'};
+ if(isPos){desc.min=[Infinity,Infinity,Infinity];desc.max=[-Infinity,-Infinity,-Infinity];for(let j=0;j<d.length;j++){let a=j%3;desc.min[a]=Math.min(desc.min[a],d[j]);desc.max[a]=Math.max(desc.max[a],d[j])}}
+ root.accessors.push(desc);return i}
+ let zones=new Map();
+ for(let [k,arr] of groups){let [z,c]=k.split('|'),v=[],n=[];if(!mats.has(c)){mats.set(c,root.materials.length);root.materials.push({name:c,pbrMetallicRoughness:{baseColorFactor:[...rgb(c).map(a=>Math.pow(a/255,2.2)),1],metallicFactor:0,roughnessFactor:.79}})}
+ for(let b of arr){const ps=points(b);faces.forEach(([a,f,j,l],idx)=>{for(let q of [a,f,j,a,j,l]){v.push(...ps[q]);n.push(...norms[idx])}})}
+ if(!zones.has(z)){let ix=root.nodes.length;zones.set(z,ix);root.scenes[0].nodes.push(ix);root.nodes.push({name:z,mesh:ix});root.meshes.push({name:z,primitives:[]})}
+ root.meshes[zones.get(z)].primitives.push({attributes:{POSITION:attr(v,true),NORMAL:attr(n,false)},material:mats.get(c)})
+ }
+ root.buffers.push({byteLength:len});let txt=new TextEncoder().encode(JSON.stringify(root)),a=(txt.length+3)&~3,data=new Uint8Array(28+a+len),hdr=new DataView(data.buffer);
+ [0x46546c67,2,data.length,a,0x4e4f534a].forEach((v,i)=>hdr.setUint32(4*i,v,true));data.fill(32,20,20+a);data.set(txt,20);hdr.setUint32(20+a,len,true);hdr.setUint32(24+a,0x004e4942,true);let off=28+a;for(let b of parts){data.set(b,off);off+=b.length}return data
+}
+function draw(ctx,m,W,H,o={}){
+ const {angle=-.42,elev=.76,zoom=1,dx=0,dy=0,labels=true,px=1}=o;
+ const co=Math.cos(angle),si=Math.sin(angle),u=Math.sin(elev),v=Math.cos(elev),scale=Math.min(W/(Math.abs(co)*24+Math.abs(si)*18+3.4),H/((Math.abs(co)*18+Math.abs(si)*24)*u+4*v+3.4))*zoom;
+ const pr=(x,y,z)=>[W/2+dx+scale*(co*x-si*z),H/2+dy+scale*((si*x+co*z)*u-(y-.98)*v),v*(si*x+co*z)+u*y];
+ const img=ctx.createImageData(W,H),buf=new Uint32Array(img.data.buffer),dep=new Float32Array(W*H);dep.fill(-Infinity);
+ for(let j=0;j<H;j++){let gray=247-Math.round(10*j/H);buf.fill((255<<24)|((gray+5)<<16)|((gray+1)<<8)|(gray-5),j*W,(j+1)*W)}
+ function quad(a,b,d,c){let ux=b[0]-a[0],uy=b[1]-a[1],vx=d[0]-a[0],vy=d[1]-a[1],det=ux*vy-uy*vx;if(Math.abs(det)<.000001)return;
+ let l=Math.max(0,Math.ceil(a[0]+Math.min(0,ux)+Math.min(0,vx))),r=Math.min(W-1,Math.floor(a[0]+Math.max(0,ux)+Math.max(0,vx))),top=Math.max(0,Math.ceil(a[1]+Math.min(0,uy)+Math.min(0,vy))),bot=Math.min(H-1,Math.floor(a[1]+Math.max(0,uy)+Math.max(0,vy)));
+ let ax=vy/det,ay=-vx/det,bx=-uy/det,by=ux/det,az=b[2]-a[2],bz=d[2]-a[2];
+ for(let y=top;y<=bot;y++){let s=(l-a[0])*ax+(y-a[1])*ay,t=(l-a[0])*bx+(y-a[1])*by;for(let x=l,k=y*W+l;x<=r;x++,k++,s+=ax,t+=bx){if(s<-.0001||s>1.0001||t<-.0001||t>1.0001)continue;let z=a[2]+s*az+t*bz;if(z>dep[k]){dep[k]=z;buf[k]=c}}}}
+ let camera=[si*v,u,co*v];
+ for(let b of m.boxes){let P=points(b).map(a=>pr(...a)),base=rgb(b.c);
+ for(let i=0;i<6;i++){let n=norms[i];if(n[0]*camera[0]+n[1]*camera[1]+n[2]*camera[2]<1e-6)continue;let [j,k,_,l]=faces[i],gain=[.69,.85,.90,.75,.55,1][i],cc=base.map(q=>Math.floor(q*gain));quad(P[j],P[k],P[l],(255<<24)|(cc[2]<<16)|(cc[1]<<8)|cc[0])}}
+ ctx.putImageData(img,0,0);
+ let used=[];
+ function note(x,y,t,col,size,priority){ctx.font='bold '+size+'px Tahoma, sans-serif';const w=ctx.measureText(t).width+size*1.33,h=size*1.86;
+ if(x<0||y<0||x>W||y>H)return;x=Math.min(W-w/2-1,Math.max(w/2+1,x));y=Math.max(h/2+1,Math.min(H-h/2-1,y));
+ let fits=()=>!used.some(p=>Math.abs(x-p[0])<(w+p[2])/2+px&&Math.abs(y-p[1])<(h+p[3])/2+px);
+ if(!fits()&&priority){let orig=y;for(let ofs of [1.12,-1.12,1.64,-1.64]){y=orig+h*ofs;if(fits()&&y>h/2&&y<H-h/2)break}}if(!fits())return;used.push([x,y,w,h]);ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,h*.28);ctx.fill();ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+.3*px)}
+ if(labels){let cols={in:'#086758',blue:'#20569b',dark:'#142b49',gold:'#935314',purple:'#613baa',code:'#1d3350'};for(let a of [...m.tags].sort((a,b)=>Number(b.k==="code")-Number(a.k==="code"))){let [x,y]=pr(a.x,a.y,a.z);note(x,y,a.t,cols[a.k],Math.min(W/56,px*(a.k==='code'?10:12)),a.k!=='code')}}
+}
+
+
+
+const $=s=>document.getElementById(s),a=$('plan'),ctx=a.getContext('2d',{alpha:false}),plans=games.flatMap(g=>g.caps.map(n=>plan(g.i,n)));
+let p,m,show,angle,elev,zoom,dx,dy,pending=false;
+function render(){pending=false;let px=Math.min(2,window.devicePixelRatio||1);
+const w=Math.round(a.clientWidth*px),h=Math.round(a.clientHeight*px);if(!w||!h)return;if(a.width!==w||a.height!==h){a.width=w;a.height=h}
+draw(ctx,show,w,h,{angle,elev,zoom,dx:dx*px,dy:dy*px,px,labels:$('labels').checked})}
+function paint(){if(!pending){pending=true;requestAnimationFrame(render)}}
+function reset(flat=false){angle=flat?0:-.21;elev=flat?Math.PI/2:1.005;dx=dy=0;zoom=1;paint()}
+function update(){
+ const enabled=$('panels').checked;
+ show=enabled?m:{...m,boxes:m.boxes.filter(b=>!b.zone.startsWith('Privacy / ')),tags:m.tags.map(t=>t.k==='code'?{...t,y:.9}:t)};
+ $('desc').classList.toggle('off',!enabled);
+ $('desc').textContent=enabled?p.desc+' · ฉากสูงประมาณ 1.60 ม. จากพื้น ควรลองนั่งตรวจมุมจริงก่อนจัดงาน':'ซ่อนฉากกั้นเพื่อดูตำแหน่งที่นั่ง · ไฟล์ที่ดาวน์โหลดจะแสดงตามผังปัจจุบัน';
+ paint()
+}
+function pick(i,n){
+ p=plan(i,n||games[i].caps.at(-1));m=model(p);
+ $('games').innerHTML=games.map(g=>'<button data-i="'+g.i+'" aria-pressed="'+(g.i===i)+'">'+g.short+'</button>').join('');
+ $('count').innerHTML='<span>ผู้เล่น (คน)</span>'+p.caps.map(v=>'<button data-n="'+v+'" aria-pressed="'+(v===p.n)+'">'+v+'</button>').join('');
+ $('title').textContent=p.name+(p.unit>1?'  ·  '+p.teams+' ทีม':'');
+ $('summary').textContent=p.n+' คน   /   '+p.tables+' โต๊ะแข่ง   /   '+p.gameSeats+' ที่แข่ง   /   '+p.wait+' ที่รอ';
+ $('rows').innerHTML=plans.map(q=>{
+ const on=q.i===i&&p.n===q.n;
+ return '<tr class="'+(on?'on':'')+'" '+(q.n===q.caps[0]?'data-new':'')+'><td>'+q.name+'</td><td>'+q.n+(q.unit>1?' ('+q.teams+' ทีม)':'')+'</td><td>'+q.active+'</td><td>'+q.wait+'</td><td>'+q.tables+'</td><td>'+q.crew+'</td><td>'+(q.crew+q.n)+'</td><td><button data-pick="'+q.i+','+q.n+'" aria-pressed="'+on+'">'+(on?'กำลังดู':'ดูผัง')+'</button></td></tr>'}).join('');
+ $('panels').checked=true;update();reset()
+}
+$('games').onclick=e=>{if(e.target.dataset.i!==undefined)pick(+e.target.dataset.i)};
+$('count').onclick=e=>{if(e.target.dataset.n)pick(p.i,+e.target.dataset.n)};
+$('rows').onclick=e=>{if(e.target.dataset.pick){pick(...e.target.dataset.pick.split(',').map(Number));window.scrollTo(0,0)}};
+$('panels').onchange=update;$('labels').onchange=paint;
+$('top').onclick=()=>reset(true);$('iso').onclick=()=>reset();
+$('left').onclick=()=>{angle-=Math.PI/6;paint()};$('right').onclick=()=>{angle+=Math.PI/6;paint()};
+function mag(k){zoom=Math.max(.6,Math.min(3.5,zoom*k));paint()}
+$('plus').onclick=()=>mag(1.2);$('minus').onclick=()=>mag(1/1.2);
+let last;a.onpointerdown=e=>{a.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY]};
+a.onpointermove=e=>{if(!last)return;let ax=e.clientX-last[0],ay=e.clientY-last[1];last=[e.clientX,e.clientY];if(e.shiftKey){dx+=ax;dy+=ay}else{angle+=ax*.008;elev=Math.max(.28,Math.min(Math.PI/2,elev+ay*.007))}paint()};a.onpointerup=a.onpointercancel=a.onlostpointercapture=()=>last=null;
+a.addEventListener('wheel',e=>{e.preventDefault();mag(e.deltaY<0?1.1:1/1.1)},{passive:false});
+const filename=()=>p.key+'-'+p.n+($('panels').checked?'-screens':'-open');
+function save(blob,name){let link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)}
+$('glb').onclick=()=>save(new Blob([glb(show)],{type:'model/gltf-binary'}),filename()+'.glb');
+$('png').onclick=()=>{let c=document.createElement('canvas');c.width=2240;c.height=1560;let q=c.getContext('2d');draw(q,show,c.width,c.height,{angle,elev,zoom:1,px:2.2,labels:$('labels').checked});q.fillStyle='#153754';q.textAlign='left';q.font='bold 32px Tahoma';q.fillText(p.name+'   /   '+p.n+' คน',33,40);q.font='26px Tahoma';q.fillText('MU ESPORTS   /   24 × 18 ม.   /   '+$('summary').textContent+($('panels').checked?'   /   แสดงฉากกั้น':'   /   ซ่อนฉากกั้น'),33,c.height-36);let name=filename()+'.png';c.toBlob(b=>save(b,name))};
+window.addEventListener('resize',paint);pick(0,64);
+</script></body></html>
